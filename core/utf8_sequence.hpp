@@ -6,7 +6,7 @@ namespace core
     {
         [[nodiscard]] static constexpr std::optional<utf8_sequence> read(const unsigned char lead)
         {
-            // INFO 80 to BF only follow a lead byte, C0 and C1 could only start a character that fits in one byte, and F5 toFF one above U+10FFFF.
+            // INFO 80 to BF only follow a lead byte, C0 and C1 could only start a character that fits in one byte, and F5 to FF one above U+10FFFF.
             if ((lead >= 0x80 && lead < 0xC2) || lead > 0xF4)
             {
                 return std::nullopt;

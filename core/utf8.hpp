@@ -8,14 +8,13 @@ namespace core
     {
         [[nodiscard]] static constexpr std::u32string decode(const std::string_view text)
         {
-            std::size_t    index { };
+            std::size_t index { };
             std::u32string characters;
 
             while (index < text.size())
             {
                 const auto start = utf8_sequence::read(static_cast<unsigned char>(text[index]));
 
-                // A byte that can't start a character.
                 if (!start)
                 {
                     characters.push_back(replacement_character);
@@ -45,8 +44,6 @@ namespace core
                     ++offset;
                 }
 
-                // A broken sequence, cut short by a byte that can't follow or by the end of the text, becomes one
-                // replacement for the bytes it has so far, and the next character starts at the byte that broke it.
                 characters.push_back(offset == start->length ? character : replacement_character);
 
                 index += offset;
@@ -55,7 +52,6 @@ namespace core
             return characters;
         }
 
-        // The characters as UTF-8 text. Values that aren't characters, such as UTF-16 surrogates, become U+FFFD.
         [[nodiscard]] static constexpr std::string encode(const std::u32string_view characters)
         {
             std::string text;
@@ -96,9 +92,7 @@ namespace core
             return text;
         }
 
-        // The path as UTF-8 text, to show in messages and logs. Unlike path.string(), which goes through the ANSI
-        // code page and throws for a character it has no byte for, such as 游 on a Western Windows, this never
-        // throws: a UTF-16 surrogate without its pair, which Windows allows in names, becomes U+FFFD.
+        // INFO Unlike path.string(), it never throws for a character the ANSI code page doesn't have.
         [[nodiscard]] static std::string to_string(const std::filesystem::path& path)
         {
             const auto& units = path.native();
@@ -130,9 +124,6 @@ namespace core
             return encode(characters);
         }
 
-        // The path that UTF-8 text names, such as a file name read from a file. Unlike std::filesystem::path made
-        // from narrow text, which reads it in the ANSI code page, this reads it as UTF-8, and it never throws: broken
-        // byte sequences become U+FFFD, as in decode.
         [[nodiscard]] static std::filesystem::path to_path(const std::string_view text)
         {
             // Windows keeps paths in UTF-16: characters past U+FFFF take a pair of surrogates.
